@@ -1,0 +1,10 @@
+{
+  "name": "NOVA Earth Live V8",
+  "short_name": "NOVA Earth",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050c16",
+  "theme_color": "#050c16",
+  "description": "Globale Live-Daten für Wetter, Umwelt und Naturereignisse.",
+  "icons": []
+}

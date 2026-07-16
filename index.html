@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050c16">
+  <meta name="description" content="NOVA Earth Live V2 – globale Live-Daten für Wetter, Regenradar, Luftqualität, Erdbeben und Naturereignisse.">
+  <title>NOVA Earth Live V2</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <section id="hero" class="hero-screen">
+    <div id="heroGlobe" class="hero-globe"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-brand">NOVA EARTH LIVE</div>
+      <h1>One Planet.<br>One Dashboard.</h1>
+      <p>Real-time intelligence for weather, environment and natural events.</p>
+      <button id="enterButton" class="hero-button" type="button">ENTER MISSION CONTROL</button>
+      <small>Live-Daten aus öffentlichen Quellen · Internetverbindung erforderlich</small>
+    </div>
+  </section>
+
+  <div id="app" class="app hidden" aria-live="polite">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">N</div>
+        <div>
+          <strong>NOVA</strong>
+          <span>EARTH LIVE V2</span>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav active" data-module="earth">🌍 Earth</button>
+        <button class="nav" data-module="weather">🌤 Weather</button>
+        <button class="nav" data-module="nature">🌋 Nature</button>
+        <button class="nav" data-module="water">🌊 Water</button>
+        <button class="nav" data-module="space">🌌 Space</button>
+        <button class="nav" data-module="statistics">📊 Statistics</button>
+        <button class="nav" data-module="ai">🤖 AI Analysis</button>
+        <button class="nav" data-module="settings">⚙ Settings</button>
+      </nav>
+
+      <section class="side-card live-only-card">
+        <h3>LIVE-EBENEN</h3>
+        <label id="radarLayerLabel"><input type="checkbox" checked data-layer="radar"> 🌧 Regenradar <small class="layer-hint">2D</small></label>
+        <label><input type="checkbox" checked data-layer="earthquake"> 🔴 Erdbeben</label>
+        <label><input type="checkbox" checked data-layer="natural"> 🔥 Naturereignisse</label>
+        <label><input type="checkbox" checked data-layer="weather"> 🌤 Wetterstandort</label>
+        <div class="sidebar-credit">NOVA Earth Live V2<br><strong>by Carlo G.</strong></div>
+      </section>
+
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button id="menuBtn" class="menu-btn">☰</button>
+        <div>
+          <p class="eyebrow">Mission Control</p>
+          <h1>NOVA Earth Live V2 <small class="byline">by Carlo G.</small></h1>
+        </div>
+        <div class="top-live-status"><span id="systemStatus">● Verbindung wird aufgebaut</span></div>
+        <div class="top-actions">
+          <button id="installButton" class="button secondary hidden">App installieren</button>
+          <button id="refreshBtn" class="button secondary">Aktualisieren</button>
+          <button id="locateBtn" class="button primary">Mein Standort</button>
+        </div>
+      </header>
+
+      <section class="search-panel">
+        <div class="search-row">
+          <input id="mainSearch" value="München" placeholder="Stadt oder Ort eingeben" autocomplete="off" aria-label="Stadt oder Ort">
+          <button id="mainSearchBtn" class="button primary">Live analysieren</button>
+        </div>
+        <div class="favorites-row">
+          <span>Favoriten:</span>
+          <div id="favoritesList" class="favorites-list"></div>
+          <button id="addFavoriteBtn" class="mini-button">+ Aktuellen Ort speichern</button>
+        </div>
+        <div class="quick">
+          <span>Hauptstädte:</span>
+          <button>München</button><button>Nürnberg</button><button>Berlin</button><button>Paris</button>
+          <button>London</button><button>Rom</button><button>Madrid</button><button>Wien</button>
+          <button>Prag</button><button>Warschau</button><button>Brüssel</button><button>Amsterdam</button>
+          <button>Kopenhagen</button><button>Oslo</button><button>Stockholm</button><button>Helsinki</button>
+          <button>Athen</button><button>Lissabon</button><button>Washington</button><button>Ottawa</button>
+          <button>Mexiko-Stadt</button><button>Brasília</button><button>Buenos Aires</button><button>Tokio</button>
+          <button>Peking</button><button>Seoul</button><button>Neu-Delhi</button><button>Canberra</button>
+          <button>Wellington</button><button>Kairo</button><button>Pretoria</button>
+        </div>
+      </section>
+
+      <section class="panel layer-console">
+        <div class="panel-head"><div><p class="eyebrow">Earth Observation Layers</p><h2>Live-Dienste extern öffnen</h2></div><span id="layerModeBadge" class="badge">2D aktiv</span></div>
+        <div id="earthServiceGrid" class="live-service-grid earth-service-grid">
+          <button type="button" class="live-service earth-service nova-earth-service" data-nova-view="2d"><span>🌍</span><strong>NOVA Earth</strong><small>Zur eigenen interaktiven 2D-Karte</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="NASA Worldview" data-live-url="https://worldview.earthdata.nasa.gov/"><span>🛰</span><strong>Satellit & Wolken</strong><small>NASA Worldview · MODIS · VIIRS</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="NASA FIRMS" data-live-url="https://firms.modaps.eosdis.nasa.gov/"><span>🔥</span><strong>Waldbrände</strong><small>NASA FIRMS · aktive Feuer</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="LightningMaps.org" data-live-url="https://www.lightningmaps.org/"><span>⚡</span><strong>Blitzkarte</strong><small>Blitze in Echtzeit</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="Windy" data-live-url="https://www.windy.com/"><span>💨</span><strong>Wind</strong><small>Windy · Strömungen & Wetter</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="Global Flood Monitoring" data-live-url="https://global-flood.emergency.copernicus.eu/"><span>🌊</span><strong>Hochwasser</strong><small>GloFAS · Pegel & Prognosen</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="Smithsonian Volcanoes" data-live-url="https://volcano.si.edu/"><span>🌋</span><strong>Vulkane</strong><small>Smithsonian · aktuelle Eruptionen</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="NOAA Aurora Forecast" data-live-url="https://www.swpc.noaa.gov/"><span>🌌</span><strong>Polarlichter</strong><small>NOAA Aurora Forecast</small></button>
+          <button type="button" class="live-service earth-service" data-live-title="NOAA Space Weather" data-live-url="https://www.swpc.noaa.gov/"><span>☀</span><strong>Sonnenaktivität</strong><small>Kp · Sonnenstürme · NOAA</small></button>
+        </div>
+        <div id="layerStatusGrid" class="layer-status-grid compact-status-grid"></div>
+        <p class="layer-disclaimer">NOVA Earth bleibt im Hauptfeld aktiv. Externe Live-Dienste werden aus Sicherheitsgründen nicht eingebettet. Nach der Auswahl erscheint im Kartenfeld ein Hinweis mit einem sicheren Link zur Originalseite.</p>
+      </section>
+
+      <section id="module-earth" class="module active">
+        <section class="metrics">
+          <article><span>Ort</span><strong id="metricLocation">–</strong><small id="metricCountry">–</small></article>
+          <article><span>Temperatur</span><strong id="metricTemp">–</strong><small>aktuell</small></article>
+          <article><span>Regen</span><strong id="metricRain">–</strong><small>mm aktuell</small></article>
+          <article><span>Luftqualität</span><strong id="metricAqi">–</strong><small>Europäischer AQI</small></article>
+          <article><span>Erdbeben</span><strong id="metricQuakes">–</strong><small>M 2,5+ · 24 h</small></article>
+          <article><span>Naturereignisse</span><strong id="metricEvents">–</strong><small>offen</small></article>
+        </section>
+
+        <section class="dashboard">
+          <div class="left-column">
+            <section class="panel map-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Global Command Center</p>
+                  <h2 id="mapHeading">2D-Live-Karte</h2>
+                </div>
+                <div class="view-switch">
+                  <button class="active" data-map-mode="2d">2D</button>
+                  <button data-map-mode="3d">3D HQ</button>
+                  <button id="fullscreenBtn">Vollbild</button>
+                </div>
+              </div>
+
+              <div class="split-map-shell" id="splitMapShell">
+                <div class="nova-map-half">
+                  <div class="split-half-label"><span>NOVA EARTH</span><strong>V2 · by Carlo G.</strong></div>
+                  <div id="map2d" class="map-view active"></div>
+                  <div id="globe3d" class="map-view"></div>
+                </div>
+                <div id="externalNotice" class="external-notice hidden" role="dialog" aria-live="polite" aria-labelledby="externalNoticeTitle">
+                  <button id="closeExternalNotice" class="external-notice-close" type="button" aria-label="Hinweis schließen">×</button>
+                  <span class="live-badge">EXTERNER LIVE-DIENST</span>
+                  <h3 id="externalNoticeTitle">Live-Dienst</h3>
+                  <p>Diese Originalseite erlaubt keine zuverlässige Einbettung. NOVA Earth bleibt hier geöffnet; der Live-Dienst wird sicher in einem neuen Browser-Tab gestartet.</p>
+                  <a id="openLiveExternal" class="button primary" href="#" target="_blank" rel="noopener noreferrer">Originalseite extern öffnen ↗</a>
+                </div>
+              </div>
+
+              <div id="radarControls" class="radar-controls">
+                <button id="radarPrev">◀</button>
+                <button id="radarPlay">▶ Abspielen</button>
+                <button id="radarNext">▶</button>
+                <input id="radarSlider" type="range" min="0" max="0" value="0">
+                <span id="radarFrameLabel">–</span>
+              </div>
+
+              <div class="map-legend">
+                <div class="legend-group">
+                  <span class="legend-label">Erdbeben-Stärke</span>
+                  <div class="magnitude-bar">
+                    <div class="mag-gradient"></div>
+                    <div class="mag-ticks"><span>M 2,5</span><span>M 3</span><span>M 4</span><span>M 5</span><span>M 6+</span></div>
+                  </div>
+                  <small class="legend-note">Balkenhöhe nur im 3D-Modus · auf der 2D-Karte durch Kreisgröße &amp; Farbe dargestellt</small>
+                </div>
+                <div class="legend-group">
+                  <span class="legend-label">Weitere Ebenen</span>
+                  <div class="legend-dots">
+                    <span class="legend-item"><i class="dot natural"></i>Naturereignisse (Kategorie-Filter in der Sidebar)</span>
+                    <span class="legend-item"><i class="dot place"></i>Wetterstandort</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div><p class="eyebrow">24-Stunden-Verlauf</p><h2>Wettertrend im Tagesverlauf</h2></div>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="dot temp"></i>Temperatur (°C)</span>
+                <span class="legend-item"><i class="dot rain"></i>Regen (%)</span>
+                <span class="legend-item"><i class="dot wind"></i>Wind (km/h)</span>
+              </div>
+              <canvas id="hourlyChart" width="1100" height="330"></canvas>
+              <div id="hourlyValues" class="hourly-values"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><div><p class="eyebrow">7-Tage-Prognose</p><h2>Wettertrend</h2></div></div>
+              <div id="forecastGrid" class="forecast-grid"></div>
+            </section>
+          </div>
+
+          <aside class="right-column">
+            <section class="panel">
+              <p class="eyebrow">Aktuelles Wetter</p>
+              <h2 id="weatherTitle">–</h2>
+              <div class="weather-main">
+                <div id="weatherIcon" class="weather-icon">◌</div>
+                <div><strong id="weatherTemp">–</strong><span id="weatherText">–</span></div>
+              </div>
+              <div id="weatherDetails" class="detail-list"></div>
+            </section>
+
+            <section class="panel">
+              <p class="eyebrow">Luftqualität</p>
+              <h2>Aktuelle Belastung</h2>
+              <div class="aq-ring" id="aqRing"><span id="aqValue">–</span></div>
+              <p id="aqText" class="center muted">–</p>
+              <div id="airDetails" class="detail-list"></div>
+            </section>
+
+            <section class="panel">
+              <p class="eyebrow">NOVA AI Brief</p>
+              <h2>Live-Einordnung</h2>
+              <div id="analysisText" class="analysis-text">Daten werden geladen.</div>
+            </section>
+          </aside>
+        </section>
+      </section>
+
+      <section id="module-weather" class="module">
+        <div class="two-col">
+          <section class="panel">
+            <p class="eyebrow">Wetteranalyse</p>
+            <h2>Aktuelle Messwerte</h2>
+            <div id="weatherModuleDetails" class="detail-list"></div>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">Sonne & Tageslicht</p>
+            <h2>Heute</h2>
+            <div id="sunDetails" class="detail-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="module-nature" class="module">
+        <section class="panel service-hub">
+          <p class="eyebrow">NOVA LIVE SERVICES</p>
+          <div class="service-hub-head"><div><h2>Originale Live-Portale</h2><p class="muted">Dienst auswählen – er öffnet sich im großen Feld der Earth-Ansicht.</p></div><button id="showHqGlobe" class="button primary">3D-HQ-Globus anzeigen</button></div>
+          <div id="liveServiceGrid" class="live-service-grid">
+            <button type="button" class="live-service active" data-live-title="NASA Worldview" data-live-url="https://worldview.earthdata.nasa.gov/"><span>🛰</span><strong>Satellit & Wolken</strong><small>NASA Worldview · MODIS · VIIRS</small></button>
+            <button type="button" class="live-service" data-live-title="NASA FIRMS" data-live-url="https://firms.modaps.eosdis.nasa.gov/"><span>🔥</span><strong>Waldbrände</strong><small>NASA FIRMS · aktive Feuer</small></button>
+            <button type="button" class="live-service" data-live-title="LightningMaps.org" data-live-url="https://www.lightningmaps.org/"><span>⚡</span><strong>Blitzkarte</strong><small>Blitze in Echtzeit</small></button>
+            <button type="button" class="live-service" data-live-title="Windy" data-live-url="https://embed.windy.com/embed2.html?lat=48.1&lon=11.6&detailLat=48.1&detailLon=11.6&width=650&height=450&zoom=4&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"><span>💨</span><strong>Wind</strong><small>Windy · Strömungen & Wetter</small></button>
+            <button type="button" class="live-service" data-live-title="Global Flood Monitoring" data-live-url="https://global-flood.emergency.copernicus.eu/"><span>🌊</span><strong>Hochwasser</strong><small>GloFAS · Pegel & Prognosen</small></button>
+            <button type="button" class="live-service" data-live-title="Smithsonian Volcanoes" data-live-url="https://volcano.si.edu/"><span>🌋</span><strong>Vulkane</strong><small>Smithsonian · aktuelle Eruptionen</small></button>
+            <button type="button" class="live-service" data-live-title="NOAA Aurora Forecast" data-live-url="https://www.swpc.noaa.gov/"><span>🌌</span><strong>Polarlichter</strong><small>NOAA Aurora Forecast</small></button>
+            <button type="button" class="live-service" data-live-title="NOAA Space Weather" data-live-url="https://www.swpc.noaa.gov/"><span>☀</span><strong>Sonnenaktivität</strong><small>Kp · Sonnenstürme · NOAA</small></button>
+          </div>
+        </section>
+        <section class="panel category-panel">
+          <p class="eyebrow">NASA EONET</p>
+          <h2>Kategorien filtern</h2>
+          <div id="categoryFilters" class="category-filters"></div>
+        </section>
+        <div class="two-col">
+          <section class="panel"><p class="eyebrow">USGS</p><h2>Jüngste Erdbeben</h2><div id="quakeList" class="event-list"></div></section>
+          <section class="panel"><p class="eyebrow">NASA EONET</p><h2>Offene Naturereignisse</h2><div id="naturalList" class="event-list"></div></section>
+        </div>
+      </section>
+
+      <section id="module-water" class="module">
+        <div class="two-col">
+          <section class="panel"><p class="eyebrow">Water Intelligence</p><h2>Flüsse & Hochwasser</h2><div class="detail-list"><div class="detail-row"><span>GloFAS</span><strong>Globale Prognosen</strong></div><div class="detail-row"><span>NOVA Status</span><strong>Externer Live-Dienst</strong></div></div><button class="button primary service-home" data-live-title="GloFAS" data-live-url="https://global-flood.emergency.copernicus.eu/">GloFAS Startseite öffnen ↗</button></section>
+          <section class="panel"><p class="eyebrow">Ocean View</p><h2>Ozeane & Wasser</h2><p class="muted">Dieser Bereich ist für Meerestemperaturen, Strömungen, Pegel und weitere Wasserdaten vorbereitet.</p></section>
+        </div>
+      </section>
+
+      <section id="module-space" class="module">
+        <div class="two-col">
+          <section class="panel"><p class="eyebrow">Space Weather</p><h2>Sonne & Polarlichter</h2><div class="detail-list"><div class="detail-row"><span>NOAA SWPC</span><strong>Live-Portal</strong></div><div class="detail-row"><span>Kp-Index</span><strong id="spaceKpValue">wird geladen</strong></div></div><button class="button primary service-home" data-live-title="NOAA Space Weather" data-live-url="https://www.swpc.noaa.gov/">NOAA Startseite öffnen ↗</button></section>
+          <section class="panel"><p class="eyebrow">NOVA Space</p><h2>Globale Weltraumlage</h2><p class="muted">Vorbereitet für Aurora, Sonnenstürme, Mond, Meteore und weitere Space-Module.</p></section>
+        </div>
+      </section>
+
+      <section id="module-statistics" class="module">
+        <div class="stats-grid">
+          <section class="panel"><p class="eyebrow">Global</p><h2>Ereignisübersicht</h2><div id="globalStats" class="detail-list"></div></section>
+          <section class="panel"><p class="eyebrow">Lokal</p><h2>Umweltprofil</h2><div id="localStats" class="detail-list"></div></section>
+        </div>
+      </section>
+
+      <section id="module-ai" class="module">
+        <section class="panel ai-panel">
+          <p class="eyebrow">NOVA AI</p>
+          <h2>Automatischer Lagebericht</h2>
+          <div id="aiFullReport" class="ai-report"></div>
+          <button id="copyReportBtn" class="button secondary">Bericht kopieren</button>
+        </section>
+      </section>
+
+      <section id="module-settings" class="module">
+        <div class="two-col">
+          <section class="panel">
+            <p class="eyebrow">Einstellungen</p>
+            <h2>Darstellung</h2>
+            <label class="setting-row"><span>Radar-Transparenz</span><input id="radarOpacity" type="range" min="20" max="90" value="68"></label>
+            <label class="setting-row"><span>3D-Autorotation</span><input id="autoRotate" type="checkbox" checked></label>
+            <label class="setting-row api-key-row"><span>NASA FIRMS MAP_KEY</span><input id="firmsKey" type="password" placeholder="optional"></label>
+            <button id="saveApiKeysBtn" class="button secondary">API-Schlüssel speichern</button>
+          </section>
+          <section class="panel">
+            <p class="eyebrow">Lokale Daten</p>
+            <h2>Favoriten verwalten</h2>
+            <button id="clearFavoritesBtn" class="button secondary">Favoriten löschen</button>
+          </section>
+        </div>
+      </section>
+
+      <section id="sources" class="panel sources-panel">
+        <p class="eyebrow">Datenquellen</p>
+        <h2>Live-Dienste und Kartenquellen</h2>
+        <div class="sources-grid">
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer"><strong>Open-Meteo</strong><span>Wetter, Vorhersage und Luftqualität</span></a>
+          <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer"><strong>USGS</strong><span>Globale Erdbebendaten</span></a>
+          <a href="https://www.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer"><strong>NASA Earthdata</strong><span>EONET, GIBS und Erdbeobachtung</span></a>
+          <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer"><strong>NOAA SWPC</strong><span>Polarlicht und Sonnenaktivität</span></a>
+          <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer"><strong>RainViewer</strong><span>Regenradar</span></a>
+          <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer"><strong>OpenStreetMap</strong><span>Grundkarte</span></a>
+        </div>
+      </section>
+
+      <footer>
+        <span>NOVA Earth Live V2 · by Carlo G.</span>
+        <a href="#sources">Quellen &amp; Hinweise</a>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/globe.gl@2.32.2/dist/globe.gl.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
